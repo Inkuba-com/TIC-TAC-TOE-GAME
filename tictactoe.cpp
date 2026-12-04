@@ -3,11 +3,11 @@
 using namespace std;
 
 // Function declarations
-void initializeBoard(char board[3][3]);
-void displayBoard(char board[3][3]);
-bool checkWinner(char board[3][3]);
-bool isDraw(char board[3][3]);
-void playGame();
+void initializeBoard(char board[3][3]); //Creates a borad
+void displayBoard(char board[3][3]); //Displays the board
+bool checkWinner(char board[3][3]); //Checks if there is a win
+bool isDraw(char board[3][3]); //Checks if there is a draw
+void playGame(); //Runs the game.
 
 
 // 1. Initialize the board
