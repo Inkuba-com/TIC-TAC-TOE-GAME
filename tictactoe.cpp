@@ -67,7 +67,7 @@ bool checkWinner(char board[3][3]) {
     }
 
 
-    // Check columns
+    // // Check main diagonal (top-left to bottom-right)
     for (int col = 0; col < 3; col++) {
 
         if (board[0][col] == board[1][col] &&
@@ -84,7 +84,7 @@ bool checkWinner(char board[3][3]) {
 
         return true;
     }
-
+// Check anti-diagonal (top-right to bottom-left)
 
     // Check second diagonal
     if (board[0][2] == board[1][1] &&
