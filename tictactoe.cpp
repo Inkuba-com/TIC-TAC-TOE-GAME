@@ -1,142 +1,235 @@
 #include <iostream>
-#include <cctype>   
-#include <limits>   
+#include <limits>
 using namespace std;
 
-// Helper function to display the current 3x3 game board
-void printBoard(const char board[3][3]) {
-    cout << endl;
-    cout << "   |   |   " << endl;
-    cout << " " << board[0][0] << " | " << board[0][1] << " | " << board[0][2] << endl;
-    cout << "___|___|___" << endl;
-    cout << "   |   |   " << endl;
-    cout << " " << board[1][0] << " | " << board[1][1] << " | " << board[1][2] << endl;
-    cout << "___|___|___" << endl;
-    cout << "   |   |   " << endl;
-    cout << " " << board[2][0] << " | " << board[2][1] << " | " << board[2][2] << endl;
-    cout << "   |   |   " << endl;
-    cout << endl;
-}
+// Function declarations
+void initializeBoard(char board[3][3]);
+void displayBoard(char board[3][3]);
+bool checkWinner(char board[3][3]);
+bool isDraw(char board[3][3]);
+void playGame();
 
-//A helper function to ask the user if they want to play again
-bool askPlayAgain() {
-    char choice;
-    while (true) {
-        cout << "Do you want to play again? (y/n): ";
-        cin >> choice;
 
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        choice = tolower(static_cast<unsigned char>(choice));
+// 1. Initialize the board
+void initializeBoard(char board[3][3]) {
 
-        if (choice == 'y') {
-            return true;
-        } 
-        else if (choice == 'n') {
-            return false;
-        } 
-        else {
-            cout << "Invalid input. Please enter 'y' for yes or 'n' for no." << endl;
+    char position = '1';
+
+    for (int row = 0; row < 3; row++) {
+
+        for (int col = 0; col < 3; col++) {
+
+            board[row][col] = position;
+            position++;
         }
     }
 }
 
 
-int main() {
+// 2. Display the board
+void displayBoard(char board[3][3]) {
 
-    do{
-            // Initialize an empty 3x3 board
-    char board[3][3] = {
-        {' ', ' ', ' '}, 
-        {' ', ' ', ' '}, 
-        {' ', ' ', ' '}
-    };
+    cout << "\n";
 
-    const char playerX = 'X';
-    const char playerO = 'O';
-    char currentPlayer = playerX;
-    int r = -1;
-    int c = -1;
-    char winner = ' ';
+    for (int row = 0; row < 3; row++) {
 
-    // A Tic-Tac-Toe game has a maximum of 9 turns
-    for (int i = 0; i < 9; i++) {
-        printBoard(board);
+        for (int col = 0; col < 3; col++) {
 
-        // Stop the game early if a winner was found on the previous turn
-        if (winner != ' ') {
+            cout << " " << board[row][col] << " ";
+
+            if (col < 2) {
+                cout << "|";
+            }
+        }
+
+        cout << endl;
+
+        if (row < 2) {
+            cout << "---+---+---" << endl;
+        }
+    }
+
+    cout << endl;
+}
+
+
+// 3. Check whether a player has won
+bool checkWinner(char board[3][3]) {
+
+    // Check rows
+    for (int row = 0; row < 3; row++) {
+
+        if (board[row][0] == board[row][1] &&
+            board[row][1] == board[row][2]) {
+
+            return true;
+        }
+    }
+
+
+    // Check columns
+    for (int col = 0; col < 3; col++) {
+
+        if (board[0][col] == board[1][col] &&
+            board[1][col] == board[2][col]) {
+
+            return true;
+        }
+    }
+
+
+    // Check first diagonal
+    if (board[0][0] == board[1][1] &&
+        board[1][1] == board[2][2]) {
+
+        return true;
+    }
+
+
+    // Check second diagonal
+    if (board[0][2] == board[1][1] &&
+        board[1][1] == board[2][0]) {
+
+        return true;
+    }
+
+    return false;
+}
+
+
+// 4. Check whether the game is a draw
+bool isDraw(char board[3][3]) {
+
+    for (int row = 0; row < 3; row++) {
+
+        for (int col = 0; col < 3; col++) {
+
+            if (board[row][col] != 'X' &&
+                board[row][col] != 'O') {
+
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+
+// 5. Control the game
+void playGame() {
+
+    char board[3][3];
+
+    char currentPlayer = 'X';
+
+    int move;
+
+    initializeBoard(board);
+
+    cout << "\nTIC-TAC-TOE GAME\n";
+
+    displayBoard(board);
+
+
+    while (true) {
+
+        cout << "Player " << currentPlayer
+             << ", enter a position (1-9): ";
+
+        // Validate that the input is an integer
+        if (!(cin >> move)) {
+
+            cout << "Invalid input! Enter a number.\n";
+
+            cin.clear();
+
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            continue;
+        }
+
+
+        // Validate the selected position
+        if (move < 1 || move > 9) {
+
+            cout << "Invalid position! Choose between 1 and 9.\n";
+
+            continue;
+        }
+
+
+        // Convert the position into array indexes
+        int row = (move - 1) / 3;
+        int col = (move - 1) % 3;
+
+
+        // Check whether the selected cell is occupied
+        if (board[row][col] == 'X' ||
+            board[row][col] == 'O') {
+
+            cout << "That position is already taken!\n";
+
+            continue;
+        }
+
+
+        // Place the player's symbol
+        board[row][col] = currentPlayer;
+
+
+        // Display the updated board
+        displayBoard(board);
+
+
+        // Check for a winner
+        if (checkWinner(board)) {
+
+            cout << "Player " << currentPlayer << " wins!\n";
+
             break;
         }
 
-        // Prompt the current player for a valid move
-        cout << "Current Player is " << currentPlayer << endl;
-        while (true) {
-            cout << "Enter row and column (0-2) separated by a space: ";
-            
-            // Check if input is valid numbers within range and on an empty tile
-            if (!(cin >> r >> c)) {
-                cout << "Invalid input. Please enter two numbers." << endl;
-            }
-            else if (r < 0 || r > 2 || c < 0 || c > 2) {
-                cout << "Out of bounds. Enter numbers from 0 to 2." << endl;
-            }
-            else if (board[r][c] != ' ') {
-                cout << "Tile is already full, try again." << endl;
-            }
-            else {
-                break; // Valid move received
-            }
 
-            // Reset variables and clear bad input from the buffer
-            r = -1;
-            c = -1;
-            cin.clear();
-            cin.ignore(10000, '\n');
+        // Check for a draw
+        if (isDraw(board)) {
+
+            cout << "The game is a draw!\n";
+
+            break;
         }
 
-        // Place the player's mark on the board and switch turns
-        board[r][c] = currentPlayer;
-        currentPlayer = (currentPlayer == playerX) ? playerO : playerX;
 
-        // Check rows (horizontal) for a win
-        for (int row = 0; row < 3; row++) {
-            if (board[row][0] != ' ' && board[row][0] == board[row][1] && board[row][1] == board[row][2]) {
-                winner = board[row][0];
-                break;
-            }
-        }
+        // Switch players
+        if (currentPlayer == 'X') {
 
-        // Check columns (vertical) for a win
-        for (int col = 0; col < 3; col++) {
-            if (board[0][col] != ' ' && board[0][col] == board[1][col] && board[1][col] == board[2][col]) {
-                winner = board[0][col];
-                break;
-            }
-        }
+            currentPlayer = 'O';
 
-        // Check both diagonals for a win
-        if (board[0][0] != ' ' && board[0][0] == board[1][1] && board[1][1] == board[2][2]) {
-            winner = board[0][0];
-        }
-        else if (board[0][2] != ' ' && board[0][2] == board[1][1] && board[1][1] == board[2][0]) {
-            winner = board[0][2];
+        } else {
+
+            currentPlayer = 'X';
         }
     }
+}
 
-    // Print the final board state (especially important if the game ends on turn 9)
-    printBoard(board);
 
-    // Announce the final game result
-    if (winner != ' ') {
-        cout << "Player " << winner << " is the winner!" << endl;
-    }
-    else {
-        cout << "It's a Tie!" << endl;
-    }
+// 6. Main function: allow replay
+int main() {
 
-    
+    char choice;
 
-    } while(askPlayAgain());
+    do {
 
+        playGame();
+
+        cout << "\nDo you want to play again? (Y/N): ";
+
+        cin >> choice;
+
+    } while (choice == 'Y' || choice == 'y');
+
+
+    cout << "\nThank you for playing!\n";
 
     return 0;
 }
